@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Cyber Rope Pull</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg-1: #04010d;
+      --bg-2: #0a0820;
+      --panel: rgba(10, 14, 30, 0.82);
+      --panel-border: rgba(0, 255, 255, 0.16);
+      --cyan: #00f6ff;
+      --cyan-soft: rgba(0, 246, 255, 0.18);
+      --pink: #ff39c6;
+      --pink-soft: rgba(255, 57, 198, 0.16);
+      --lime: #b7ff00;
+      --yellow: #ffe600;
+      --text: #f5f7ff;
+      --muted: #b7c0da;
+      --muted-2: #7d86a8;
+      --shadow: 0 0 24px rgba(0, 246, 255, 0.14), 0 0 40px rgba(255, 57, 198, 0.1);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(0,246,255,0.14), transparent 30%),
+        radial-gradient(circle at 100% 20%, rgba(255,57,198,0.14), transparent 26%),
+        radial-gradient(circle at 50% 100%, rgba(183,255,0,0.08), transparent 28%),
+        linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(180deg, rgba(255,255,255,0.35), transparent 80%);
+      opacity: 0.55;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 10% 35%, rgba(0,246,255,0.18) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 20%, rgba(255,57,198,0.14) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 70%, rgba(255,230,0,0.14) 0 1.5px, transparent 3px),
+        radial-gradient(circle at 25% 80%, rgba(183,255,0,0.14) 0 1.5px, transparent 3px);
+      background-size: 220px 220px;
+      opacity: 0.85;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--lime);
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      border: 1px solid rgba(183,255,0,0.35);
+      background: rgba(183,255,0,0.08);
+      box-shadow: 0 0 18px rgba(183,255,0,0.14);
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 5.6vw, 4.3rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 10px rgba(0,246,255,0.35),
+        0 0 24px rgba(255,57,198,0.17);
+    }
+
+    .header p {
+      max-width: 760px;
+      margin: 14px auto 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+
+    .cyan { color: var(--cyan); text-shadow: 0 0 10px rgba(0,246,255,0.48); font-weight: 800; }
+    .pink { color: var(--pink); text-shadow: 0 0 10px rgba(255,57,198,0.4); font-weight: 800; }
+    .lime { color: var(--lime); text-shadow: 0 0 10px rgba(183,255,0,0.35); }
+
+    .shell,
+    .player-card,
+    .hud-card,
+    .info-box {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .shell {
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, rgba(0,246,255,0.06), transparent 28%),
+        linear-gradient(315deg, rgba(255,57,198,0.06), transparent 32%);
+    }
+
+    .shell::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.04);
+      pointer-events: none;
+    }
+
+    .versus-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .player-card {
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-card.left {
+      border-color: rgba(0,246,255,0.25);
+      box-shadow: 0 0 20px rgba(0,246,255,0.14);
+    }
+
+    .player-card.right {
+      border-color: rgba(255,57,198,0.24);
+      box-shadow: 0 0 20px rgba(255,57,198,0.14);
+    }
+
+    .player-card.left::before,
+    .player-card.right::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .player-card.left::before {
+      background: linear-gradient(135deg, rgba(0,246,255,0.35), transparent 55%);
+    }
+
+    .player-card.right::before {
+      background: linear-gradient(225deg, rgba(255,57,198,0.35), transparent 55%);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.03);
+    }
+
+    .avatar.left {
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0,246,255,0.6);
+      box-shadow: inset 0 0 18px rgba(0,246,255,0.12), 0 0 16px rgba(0,246,255,0.08);
+    }
+
+    .avatar.right {
+      color: var(--pink);
+      text-shadow: 0 0 12px rgba(255,57,198,0.6);
+      box-shadow: inset 0 0 18px rgba(255,57,198,0.12), 0 0 16px rgba(255,57,198,0.08);
+    }
+
+    .key-chip {
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .player-card label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .player-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(2, 6, 23, 0.75);
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .player-card input:focus {
+      border-color: rgba(183,255,0,0.45);
+      box-shadow: 0 0 0 3px rgba(183,255,0,0.1), 0 0 12px rgba(183,255,0,0.12);
+    }
+
+    .score-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .score-row .score {
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .vs-badge {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      align-self: center;
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: #11051d;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #ffe600 35%, #00f6ff 90%);
+      border: 3px solid rgba(255,255,255,0.6);
+      box-shadow: 0 0 24px rgba(0,246,255,0.28), 0 0 28px rgba(255,230,0,0.22);
+    }
+
+    .arena-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      color: var(--muted-2);
+      font-size: 0.92rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .arena-title {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      color: var(--lime);
+    }
+
+    .rope-area {
+      position: relative;
+      height: 200px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)),
+        linear-gradient(180deg, rgba(5, 15, 35, 0.95), rgba(8, 5, 24, 0.96));
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.35), 0 0 20px rgba(0,246,255,0.08);
+    }
+
+    .horizon {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 55%;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(0, 246, 255, 0.06) 100%),
+        linear-gradient(90deg, rgba(0,246,255,0.06) 0%, transparent 40%, transparent 60%, rgba(255,57,198,0.06) 100%);
+    }
+
+    .grid-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54%;
+      background:
+        linear-gradient(rgba(0,246,255,0.18) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(0,246,255,0.18) 2px, transparent 2px);
+      background-size: 100% 28px, 44px 100%;
+      transform: perspective(220px) rotateX(72deg);
+      transform-origin: bottom;
+      opacity: 0.55;
+    }
+
+    .lane-glow {
+      position: absolute;
+      left: 50%;
+      top: 28px;
+      bottom: 24px;
+      width: 8px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(0,246,255,0.95));
+      box-shadow: 0 0 18px rgba(0,246,255,0.35), 0 0 28px rgba(255,255,255,0.18);
+      z-index: 2;
+    }
+
+    .rope-shadow {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      top: calc(50% + 16px);
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      filter: blur(6px);
+      z-index: 1;
+    }
+
+    .rope {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      top: 50%;
+      height: 14px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      z-index: 3;
+      background: repeating-linear-gradient(
+        90deg,
+        #d9f4ff 0 12px,
+        #00d9ff 12px 24px,
+        #ffe600 24px 36px,
+        #ff39c6 36px 48px
+      );
+      box-shadow: 0 0 14px rgba(0,246,255,0.2), 0 0 20px rgba(255,57,198,0.12);
+    }
+
+    .marker {
+      position: absolute;
+      top: 50%;
+      width: 52px;
+      height: 52px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 5;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #00f6ff 40%, #ff39c6 82%);
+      border: 4px solid rgba(255,255,255,0.8);
+      box-shadow: 0 0 22px rgba(0,246,255,0.38), 0 0 34px rgba(255,57,198,0.22);
+      transition: left 0.05s linear;
+    }
+
+    .marker::after {
+      content: "◆";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(16, 6, 32, 0.75);
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .fighter {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 4;
+      transition: transform 0.08s ease;
+    }
+
+    .fighter.left { left: 16px; }
+    .fighter.right { right: 16px; }
+
+    .fighter-core {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+    }
+
+    .fighter.left .fighter-core {
+      color: var(--cyan);
+      box-shadow: inset 0 0 18px rgba(0,246,255,0.14), 0 0 18px rgba(0,246,255,0.14);
+    }
+
+    .fighter.right .fighter-core {
+      color: var(--pink);
+      box-shadow: inset 0 0 18px rgba(255,57,198,0.14), 0 0 18px rgba(255,57,198,0.14);
+    }
+
+    .fighter-name {
+      margin-top: 8px;
+      max-width: 80px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.82rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .burst {
+      position: absolute;
+      top: 50%;
+      width: 84px;
+      height: 84px;
+      transform: translateY(-50%) scale(0.7);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 2;
+      filter: blur(2px);
+    }
+
+    .burst.active {
+      opacity: 0.95;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .burst.left {
+      left: 82px;
+      background: radial-gradient(circle, rgba(0,246,255,0.95), transparent 65%);
+    }
+
+    .burst.right {
+      right: 82px;
+      background: radial-gradient(circle, rgba(255,57,198,0.95), transparent 65%);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hud-card {
+      padding: 16px;
+      text-align: center;
+      background: rgba(6, 10, 22, 0.72);
+    }
+
+    .hud-card .label {
+      color: var(--muted-2);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hud-card .value {
+      margin-top: 8px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(255,255,255,0.08);
+    }
+
+    .buttons {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 22px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px) scale(0.99); }
+
+    .primary-btn {
+      color: #070312;
+      background: linear-gradient(135deg, #b7ff00, #00f6ff 50%, #ffe600 100%);
+      box-shadow: 0 0 24px rgba(0,246,255,0.22), 0 0 18px rgba(183,255,0,0.18);
+    }
+
+    .secondary-btn {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 16px rgba(255,57,198,0.08);
+    }
+
+    .message {
+      min-height: 54px;
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.02rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .flash {
+      font-size: clamp(1.8rem, 4vw, 2.9rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      text-shadow: 0 0 10px rgba(255,230,0,0.55), 0 0 24px rgba(255,57,198,0.2);
+      animation: pop 0.35s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .winner {
+      margin-top: 8px;
+      text-align: center;
+      color: var(--lime);
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(183,255,0,0.22);
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-box {
+      margin-top: 22px;
+      padding: 18px 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .info-box h2 {
+      margin: 0 0 10px;
+      color: white;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .info-box li + li { margin-top: 8px; }
+
+    @media (max-width: 860px) {
+      .versus-row { grid-template-columns: 1fr; }
+      .vs-badge { margin: 0 auto; }
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 14px; }
+      .shell { padding: 16px; }
+      .rope-area { height: 170px; }
+      .stats { grid-template-columns: 1fr; }
+      .arena-topbar { flex-direction: column; align-items: flex-start; }
+      .fighter { width: 56px; }
+      .fighter-core { width: 42px; height: 42px; font-size: 1.2rem; }
+      .fighter-name { display: none; }
+      .marker { width: 42px; height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="mode-badge">Neon Cyber Arena</div>
+      <h1>Rope Pull.exe</h1>
+      <p>
+        Player 1 uses <span class="cyan">Enter</span>. Player 2 uses <span class="pink">Space</span>.
+        Mash faster and drag the neon core to your side.
+      </p>
+    </div>
+
+    <div class="shell">
+      <div class="versus-row">
+        <div class="player-card left">
+          <div class="player-top">
+            <div class="avatar left">◈</div>
+            <div class="key-chip">Input: <span class="cyan">Enter</span></div>
+          </div>
+          <label for="player1Name">Left player name</label>
+          <input id="player1Name" type="text" value="Player 1" />
+          <div class="score-row">
+            <span class="cyan" id="player1Display">Player 1</span>
+            <span class="score cyan" id="player1Score">0</span>
+          </div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="player-card right">
+          <div class="player-top">
+            <div class="avatar right">⬣</div>
+            <div class="key-chip">Input: <span class="pink">Space</span></div>
+          </div>
+          <label for="player2Name">Right player name</label>
+          <input id="player2Name" type="text" value="Player 2" />
+          <div class="score-row">
+            <span class="pink" id="player2Display">Player 2</span>
+            <span class="score pink" id="player2Score">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-topbar">
+        <div class="arena-title">Combat Lane</div>
+        <div>
+          <span class="cyan" id="leftSideLabel">Player 1 side</span>
+          &nbsp;•&nbsp;
+          <span class="pink" id="rightSideLabel">Player 2 side</span>
+        </div>
+      </div>
+
+      <div class="rope-area">
+        <div class="horizon"></div>
+        <div class="grid-floor"></div>
+        <div class="lane-glow"></div>
+        <div class="rope-shadow"></div>
+
+        <div class="fighter left" id="leftFighter">
+          <div class="fighter-core">◈</div>
+          <div class="fighter-name" id="leftFighterName">Player 1</div>
+        </div>
+
+        <div class="fighter right" id="rightFighter">
+          <div class="fighter-core">⬣</div>
+          <div class="fighter-name" id="rightFighterName">Player 2</div>
+        </div>
+
+        <div class="burst left" id="leftBurst"></div>
+        <div class="burst right" id="rightBurst"></div>
+        <div class="rope"></div>
+        <div class="marker" id="marker" style="left: 50%;"></div>
+      </div>
+
+      <div class="stats">
+        <div class="hud-card">
+          <div class="label">Phase</div>
+          <div class="value lime" id="phaseValue">setup</div>
+        </div>
+        <div class="hud-card">
+          <div class="label">Countdown</div>
+          <div class="value" id="countdownValue">-</div>
+        </div>
+        <div class="hud-card">
+          <div class="label">Total Hits</div>
+          <div class="value" id="totalHitsValue">0</div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="primary-btn" id="startButton">Start Match</button>
+        <button class="secondary-btn" id="resetButton">Reset Arena</button>
+      </div>
+
+      <div class="message" id="messageArea">Press Start Match, then mash your key as fast as possible.</div>
+      <div class="winner" id="winnerArea"></div>
+    </div>
+
+    <div class="info-box">
+      <h2>Deploy</h2>
+      <ul>
+        <li>Save this as <strong>game.html</strong> or replace your current <strong>index.html</strong>.</li>
+        <li>Player 1 uses <strong>Enter</strong> and Player 2 uses <strong>Space</strong> on one keyboard.</li>
+        <li>If the keys do not respond right away, click once on the page and try again.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const WIN_THRESHOLD = 12;
+    const START_COUNTDOWN = 3;
+
+    const player1Input = document.getElementById('player1Name');
+    const player2Input = document.getElementById('player2Name');
+    const player1Display = document.getElementById('player1Display');
+    const player2Display = document.getElementById('player2Display');
+    const leftSideLabel = document.getElementById('leftSideLabel');
+    const rightSideLabel = document.getElementById('rightSideLabel');
+    const leftFighterName = document.getElementById('leftFighterName');
+    const rightFighterName = document.getElementById('rightFighterName');
+    const leftFighter = document.getElementById('leftFighter');
+    const rightFighter = document.getElementById('rightFighter');
+    const leftBurst = document.getElementById('leftBurst');
+    const rightBurst = document.getElementById('rightBurst');
+    const player1ScoreEl = document.getElementById('player1Score');
+    const player2ScoreEl = document.getElementById('player2Score');
+    const phaseValue = document.getElementById('phaseValue');
+    const countdownValue = document.getElementById('countdownValue');
+    const totalHitsValue = document.getElementById('totalHitsValue');
+    const messageArea = document.getElementById('messageArea');
+    const winnerArea = document.getElementById('winnerArea');
+    const marker = document.getElementById('marker');
+    const startButton = document.getElementById('startButton');
+    const resetButton = document.getElementById('resetButton');
+
+    let phase = 'setup';
+    let countdown = START_COUNTDOWN;
+    let p1Score = 0;
+    let p2Score = 0;
+    let ropePosition = 0;
+    let winner = '';
+    let countdownTimer = null;
+    let flashTimer = null;
+    let burstTimerLeft = null;
+    let burstTimerRight = null;
+
+    function getPlayer1Name() {
+      return player1Input.value.trim() || 'Player 1';
+    }
+
+    function getPlayer2Name() {
+      return player2Input.value.trim() || 'Player 2';
+    }
+
+    function updateNames() {
+      const p1 = getPlayer1Name();
+      const p2 = getPlayer2Name();
+      player1Display.textContent = p1;
+      player2Display.textContent = p2;
+      leftSideLabel.textContent = p1 + ' side';
+      rightSideLabel.textContent = p2 + ' side';
+      leftFighterName.textContent = p1;
+      rightFighterName.textContent = p2;
+    }
+
+    function updateMarker() {
+      const ropePercent = Math.max(0, Math.min(100, ((ropePosition + WIN_THRESHOLD) / (WIN_THRESHOLD * 2)) * 100));
+      marker.style.left = ropePercent + '%';
+    }
+
+    function pulseFighter(side) {
+      const fighter = side === 'left' ? leftFighter : rightFighter;
+      const burst = side === 'left' ? leftBurst : rightBurst;
+
+      fighter.style.transform = 'translateY(-50%) scale(1.08)';
+      burst.classList.add('active');
+
+      if (side === 'left') clearTimeout(burstTimerLeft);
+      if (side === 'right') clearTimeout(burstTimerRight);
+
+      const reset = () => {
+        fighter.style.transform = 'translateY(-50%) scale(1)';
+        burst.classList.remove('active');
+      };
+
+      if (side === 'left') burstTimerLeft = setTimeout(reset, 120);
+      if (side === 'right') burstTimerRight = setTimeout(reset, 120);
+    }
+
+    function render() {
+      updateNames();
+      player1ScoreEl.textContent = p1Score;
+      player2ScoreEl.textContent = p2Score;
+      totalHitsValue.textContent = p1Score + p2Score;
+      phaseValue.textContent = phase;
+      countdownValue.textContent = phase === 'countdown' ? countdown : '-';
+      winnerArea.textContent = winner ? 'Winner: ' + winner : '';
+      updateMarker();
+
+      player1Input.disabled = phase === 'countdown' || phase === 'playing';
+      player2Input.disabled = phase === 'countdown' || phase === 'playing';
+      startButton.textContent = (phase === 'setup' || phase === 'finished') ? 'Start Match' : 'Restart Match';
+
+      if (!messageArea.dataset.flash) {
+        if (phase === 'playing') {
+          messageArea.innerHTML = 'Mash <span class="cyan">Enter</span> vs <span class="pink">Space</span> as fast as you can!';
+        } else if (phase === 'countdown') {
+          messageArea.textContent = 'Syncing arena...';
+        } else {
+          messageArea.textContent = 'Press Start Match, then mash your key as fast as possible.';
+        }
+      }
+    }
+
+    function showFlash(text, duration = 700) {
+      messageArea.dataset.flash = 'true';
+      messageArea.innerHTML = '<span class="flash">' + text + '</span>';
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        delete messageArea.dataset.flash;
+        render();
+      }, duration);
+    }
+
+    function startCountdown() {
+      clearTimeout(countdownTimer);
+
+      if (countdown === 0) {
+        phase = 'playing';
+        showFlash('GO!', 650);
+        render();
+        return;
+      }
+
+      showFlash(String(countdown), 650);
+      render();
+
+      countdownTimer = setTimeout(() => {
+        countdown -= 1;
+        startCountdown();
+      }, 1000);
+    }
+
+    function startGame() {
+      clearTimeout(countdownTimer);
+      clearTimeout(flashTimer);
+      p1Score = 0;
+      p2Score = 0;
+      ropePosition = 0;
+      winner = '';
+      countdown = START_COUNTDOWN;
+      phase = 'countdown';
+      delete messageArea.dataset.flash;
+      render();
+      startCountdown();
+    }
+
+    function resetGame() {
+      clearTimeout(countdownTimer);
+      clearTimeout(flashTimer);
+      clearTimeout(burstTimerLeft);
+      clearTimeout(burstTimerRight);
+      p1Score = 0;
+      p2Score = 0;
+      ropePosition = 0;
+      winner = '';
+      countdown = START_COUNTDOWN;
+      phase = 'setup';
+      leftBurst.classList.remove('active');
+      rightBurst.classList.remove('active');
+      leftFighter.style.transform = 'translateY(-50%) scale(1)';
+      rightFighter.style.transform = 'translateY(-50%) scale(1)';
+      delete messageArea.dataset.flash;
+      render();
+    }
+
+    function finishGame(name) {
+      winner = name;
+      phase = 'finished';
+      showFlash(name + ' wins!', 1200);
+      render();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (phase !== 'playing' || e.repeat) return;
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        p1Score += 1;
+        ropePosition -= 1;
+        pulseFighter('left');
+        if (ropePosition <= -WIN_THRESHOLD) {
+          ropePosition = -WIN_THRESHOLD;
+          finishGame(getPlayer1Name());
+          return;
+        }
+        render();
+      }
+
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        p2Score += 1;
+        ropePosition += 1;
+        pulseFighter('right');
+        if (ropePosition >= WIN_THRESHOLD) {
+          ropePosition = WIN_THRESHOLD;
+          finishGame(getPlayer2Name());
+          return;
+        }
+        render();
+      }
+    });
+
+    player1Input.addEventListener('input', render);
+    player2Input.addEventListener('input', render);
+    startButton.addEventListener('click', startGame);
+    resetButton.addEventListener('click', resetGame);
+
+    render();
+  </script>
+</body>
+</html>
